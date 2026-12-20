@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Comparação vídeo × sketch</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #111; color: #ddd; font: 13px/1.5 system-ui, sans-serif; }
+    pre { white-space: pre-wrap; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+</head>
+<body>
+  <p>Colunas: <b>vídeo</b> · <b>sketch</b> · <b>diferença</b> (vermelho = só no vídeo, verde = só no sketch, branco = nos dois). Linhas: frames 0, 25, 50, 75.</p>
+  <pre id="resultado">calculando…</pre>
+  <script src="../config.js"></script>
+  <script src="../engine.js"></script>
+  <script>
+    // Ferramenta de conferência (não faz parte do sketch final).
+    const FRAMES = [0, 25, 50, 75];
+    let videos = [];
+    let relatorio = [];
+
+    // Em p5 2.x o setup pode ser "async": await espera a imagem carregar.
+    async function setup() {
+      for (const f of FRAMES) {
+        videos.push(await loadImage('video-' + String(f).padStart(3, '0') + '.png'));
+      }
+      iniciarCanvas(CONFIG);
+      noLoop();
+      const campo = calcularCampo(CONFIG);
+      const sketches = [];
+      for (const f of FRAMES) {
+        desenharQuadro(CONFIG, campo, f);
+        sketches.push(get()); // get(): copia o canvas inteiro numa imagem
+      }
+      resizeCanvas(1500, 2000);
+      background(0);
+      for (let i = 0; i < FRAMES.length; i++) {
+        image(videos[i], 0, i * 500);
+        image(sketches[i], 500, i * 500);
+        const a = videos[i], b = sketches[i];
+        a.loadPixels(); b.loadPixels();
+        const diff = createImage(500, 500);
+        diff.loadPixels();
+        let soV = 0, soS = 0, ambos = 0, erro = 0;
+        for (let k = 0; k < a.pixels.length; k += 4) {
+          erro += Math.abs(a.pixels[k] - b.pixels[k]);
+          const va = a.pixels[k] > 128, vb = b.pixels[k] > 128;
+          if (va && vb) ambos++; else if (va) soV++; else if (vb) soS++;
+          diff.pixels[k] = va ? 255 : 0;
+          diff.pixels[k + 1] = vb ? 255 : 0;
+          diff.pixels[k + 2] = va && vb ? 255 : 0;
+          diff.pixels[k + 3] = 255;
+        }
+        diff.updatePixels();
+        image(diff, 1000, i * 500);
+        // Erro médio por pixel (0–255). Referência: entre dois frames VIZINHOS do
+        // próprio vídeo o erro é ≈ 7,8 — abaixo disso é "visualmente igual".
+        relatorio.push('frame ' + FRAMES[i] + ': erro médio ' + (erro / (500 * 500)).toFixed(2) + '/255 · sobreposição ' + (100 * ambos / (ambos + soV + soS)).toFixed(1) + '%  (só vídeo ' + soV + ' px, só sketch ' + soS + ' px, ambos ' + ambos + ' px)');
+      }
+      document.getElementById('resultado').textContent = relatorio.join('\n');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ondas — p5.js</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- p5.js 2.4.0, a versão que a referência (p5js.org/reference) mostra hoje -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+</head>
+<body>
+  <main class="app">
+    <section class="palco-area">
+      <div id="palco"></div>
+      <p id="contador" class="legenda"></p>
+    </section>
+    <aside id="painel" class="painel">
+      <header class="painel-topo">
+        <h1>Ondas</h1>
+        <p class="legenda">Reconstrução do vídeo em p5.js · mexa e veja ao vivo</p>
+      </header>
+      <!-- O panel.js preenche o resto daqui. -->
+    </aside>
+  </main>
+  <!-- A ordem importa: cada arquivo usa coisas definidas nos anteriores. -->
+  <script src="config.js"></script>
+  <script src="engine.js"></script>
+  <script src="panel.js"></script>
+  <script src="exporter.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
